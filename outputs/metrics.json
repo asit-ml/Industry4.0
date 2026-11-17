@@ -48,8 +48,7 @@
     "HDF",
     "PWF",
     "OSF",
-    "RNF",
-    "Failure Type"
+    "RNF"
   ],
   "dataset_limitation": "Synthetic benchmark; not validated real-factory performance.",
   "score_limitation": "Class-weighted scores are used for ranking and are not claimed to be calibrated real-world probabilities."

@@ -315,7 +315,7 @@ def main() -> None:
         "five_fold_cv_roc_auc_std": float(cv_scores.std()),
         "features_used": FEATURES,
         "excluded_from_predictors": [
-            "UDI", "Product ID", "TWF", "HDF", "PWF", "OSF", "RNF", "Failure Type"
+            "UDI", "Product ID", "TWF", "HDF", "PWF", "OSF", "RNF"
         ],
         "dataset_limitation": "Synthetic benchmark; not validated real-factory performance.",
         "score_limitation": "Class-weighted scores are used for ranking and are not claimed to be calibrated real-world probabilities.",
