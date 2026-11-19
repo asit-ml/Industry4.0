@@ -150,7 +150,7 @@ Evaluated on the `2,000` held-out test rows (`1,932` non-failures, `68` failures
 
 ### Learned model coefficients (`outputs/model_coefficients.csv`)
 
-| Transformed feature | Standardized coefficient | Odds ratio ($\exp(\beta)$) | Why the sign makes physical sense |
+| Transformed feature | Standardized coefficient | Odds ratio $\exp(\beta)$ | Why the sign makes physical sense |
 | :--- | :---: | :---: | :--- |
 | `numeric__Torque [Nm]` | `+2.405` | `11.08` | Higher torque increases mechanical load and overstrain risk. |
 | `numeric__Air temperature [K]` | `+1.781` | `5.93` | Higher ambient air temperature makes heat dissipation harder. |
