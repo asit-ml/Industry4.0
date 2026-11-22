@@ -9,6 +9,32 @@
   "random_state": 42,
   "threshold_selection": "F2-maximizing threshold selected on a validation subset drawn only from training data",
   "threshold_selected_on_validation_for_f2": 0.8250624270321714,
+  "decision_tree_threshold_selected_on_validation_for_f2": 0.9500942391215275,
+  "decision_tree_tuning": {
+    "method": "GridSearchCV with 5-fold stratified cross-validation on the 6,000-row fit subset; average precision scoring",
+    "param_grid": {
+      "max_depth": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        null
+      ],
+      "min_samples_leaf": [
+        5,
+        10,
+        20,
+        40
+      ]
+    },
+    "best_params": {
+      "max_depth": null,
+      "min_samples_leaf": 10
+    },
+    "best_cv_average_precision": 0.587721563524443
+  },
   "logistic_regression_balanced": {
     "accuracy": 0.953,
     "precision": 0.37254901960784315,
@@ -16,7 +42,7 @@
     "f1": 0.4470588235294118,
     "roc_auc": 0.9069540859822189,
     "average_precision": 0.38176196610560775,
-    "brier_score": 0.12207506222963514,
+    "brier_score": 0.1220750622296352,
     "confusion_matrix_labels_tn_fp_fn_tp": [
       1868,
       64,
@@ -24,15 +50,35 @@
       38
     ]
   },
+  "decision_tree_balanced": {
+    "accuracy": 0.98,
+    "precision": 0.7,
+    "recall": 0.7205882352941176,
+    "f1": 0.7101449275362319,
+    "roc_auc": 0.9051272682986238,
+    "average_precision": 0.7196161881321415,
+    "brier_score": 0.036536998050193586,
+    "confusion_matrix_labels_tn_fp_fn_tp": [
+      1911,
+      21,
+      19,
+      49
+    ]
+  },
   "dummy_most_frequent": {
     "accuracy": 0.966,
     "precision": 0.0,
     "recall": 0.0,
     "f1": 0.0,
-    "roc_auc": 0.5
+    "roc_auc": 0.5,
+    "average_precision": 0.034
   },
-  "five_fold_cv_roc_auc_mean": 0.9003442584612991,
-  "five_fold_cv_roc_auc_std": 0.008929127830117746,
+  "five_fold_cv_roc_auc_mean": 0.8965254522136423,
+  "five_fold_cv_roc_auc_std": 0.015585762289402852,
+  "decision_tree_five_fold_cv_roc_auc_mean": 0.8951472599957635,
+  "decision_tree_five_fold_cv_roc_auc_std": 0.01788973191191409,
+  "cv_note": "5-fold stratified CV on the 8,000 training rows only; the test rows are not used for tuning, threshold selection, or CV reporting.",
+  "capacity_tie_handling": "When a capacity cut-off falls inside a group of tied risk scores, failures_captured is the expected count under uniform selection among tied observations; capture_min and capture_max bound the possible counts.",
   "features_used": [
     "Type",
     "Air temperature [K]",

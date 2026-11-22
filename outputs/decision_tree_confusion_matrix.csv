@@ -1,0 +1,5 @@
+actual,predicted,count
+No failure,No failure,1911
+No failure,Failure,21
+Failure,No failure,19
+Failure,Failure,49

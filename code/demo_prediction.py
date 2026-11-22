@@ -1,21 +1,27 @@
-"""Interactive demo for a viva: score one machine row with the saved pipeline.
+"""Interactive demo for a viva: score one machine row with both saved pipelines.
 Run `python code/run_analysis.py` once first, then:
 python code/demo_prediction.py --type L --air-temp 300 --process-temp 310 --rpm 1500 --torque 45 --tool-wear 100
-This is a demonstration score on the synthetic AI4I benchmark, not a real-world calibrated failure probability.
+These are demonstration scores on the synthetic AI4I benchmark, not real-world calibrated failure probabilities.
 """
 from pathlib import Path
-import argparse, json, math
+import argparse
+import json
+import math
+
 import joblib
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-MODEL_PATH = ROOT / "outputs" / "logistic_regression_model.joblib"
+LOGISTIC_MODEL_PATH = ROOT / "outputs" / "logistic_regression_model.joblib"
+TREE_MODEL_PATH = ROOT / "outputs" / "decision_tree_model.joblib"
 METRICS_PATH = ROOT / "outputs" / "metrics.json"
+
 
 def finite_nonnegative(name, value):
     if not math.isfinite(value) or value < 0:
         raise ValueError(f"{name} must be a finite non-negative number")
     return value
+
 
 def main():
     parser = argparse.ArgumentParser(description="Demonstrate machine-failure risk scoring")
@@ -27,8 +33,9 @@ def main():
     parser.add_argument("--tool-wear", type=float, required=True, help="tool wear in minutes")
     args = parser.parse_args()
 
-    if not MODEL_PATH.exists() or not METRICS_PATH.exists():
-        raise SystemExit("Model not found. From the repository root, run: python code/run_analysis.py")
+    required = [LOGISTIC_MODEL_PATH, TREE_MODEL_PATH, METRICS_PATH]
+    if not all(path.exists() for path in required):
+        raise SystemExit("Models not found. From the repository root, run: python code/run_analysis.py")
 
     row = pd.DataFrame([{
         "Type": args.type,
@@ -38,20 +45,26 @@ def main():
         "Torque [Nm]": finite_nonnegative("Torque", args.torque),
         "Tool wear [min]": finite_nonnegative("Tool wear", args.tool_wear),
     }])
-    model = joblib.load(MODEL_PATH)
+    logistic_model = joblib.load(LOGISTIC_MODEL_PATH)
+    tree_model = joblib.load(TREE_MODEL_PATH)
     metrics = json.loads(METRICS_PATH.read_text())
-    threshold = float(metrics["threshold_selected_on_validation_for_f2"])
-    score = float(model.predict_proba(row)[0, 1])
-    label = "Flag for inspection" if score >= threshold else "Not flagged at the selected threshold"
+    logistic_threshold = float(metrics["threshold_selected_on_validation_for_f2"])
+    tree_threshold = float(metrics["decision_tree_threshold_selected_on_validation_for_f2"])
+    logistic_score = float(logistic_model.predict_proba(row)[0, 1])
+    tree_score = float(tree_model.predict_proba(row)[0, 1])
 
     print("\nGanga Warriors | Machine Failure Demo")
     print("-------------------------------------")
     print(row.to_string(index=False))
-    print(f"\nModel score for ranking: {score:.4f}")
-    print(f"Validation-selected decision threshold: {threshold:.4f}")
-    print(f"Demo decision: {label}")
-    print("\nImportant: this is a class-weighted model score from the synthetic AI4I benchmark,")
-    print("not a calibrated real-world failure probability or a substitute for engineering judgement.")
+    print(f"\nLogistic regression score: {logistic_score:.4f}")
+    print(f"  Validation-selected threshold: {logistic_threshold:.4f}")
+    print(f"  Decision: {'Flag for inspection' if logistic_score >= logistic_threshold else 'Not flagged'}")
+    print(f"\nDecision tree score: {tree_score:.4f}")
+    print(f"  Validation-selected threshold: {tree_threshold:.4f}")
+    print(f"  Decision: {'Flag for inspection' if tree_score >= tree_threshold else 'Not flagged'}")
+    print("\nImportant: these are class-weighted model scores from the synthetic AI4I benchmark,")
+    print("not calibrated real-world failure probabilities or a substitute for engineering judgement.")
+
 
 if __name__ == "__main__":
     main()
